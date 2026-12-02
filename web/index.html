@@ -12,13 +12,13 @@
 <script type="module" src="./app.mjs"></script>
 <script defer src="/assets/tool-metrics.js" referrerpolicy="no-referrer"></script>
 </head>
-<body>
+<body data-tool-root="{{BASE}}">
 <a class="skip" href="#main">Skip to outage lookup</a>
 <header class="mast"><div class="wrap"><a class="brand" href="https://coolcode.ca/#workbench"><b aria-hidden="true">&gt;_</b>CoolCode<em>.ca</em></a><button id="theme" type="button" aria-pressed="false">Dark mode</button></div></header>
 <main id="main">
 <section class="hero"><div class="wrap">
   <div><p class="eyebrow">Outage Scope</p><h1>{{TITLE}}</h1><p class="lead">Compare routing, active probing and background traffic to investigate historical connectivity disruptions.</p></div>
-  <nav class="providers"><strong>Check your provider</strong><p>{{PROVIDERS}}</p>{{CONTEXT}}</nav>
+  <nav class="providers"><strong>Check your provider</strong><p>{{PROVIDERS}}</p><a href="{{BASE}}regions/">Connectivity by province or territory</a>{{CONTEXT}}</nav>
   <form id="lookup" class="terminal">
     <div class="query-fields">
       <label class="field">Entity type<select id="type"><option value="country">Country</option><option value="region">Region</option><option value="asn">Network (ASN)</option></select></label>
@@ -30,7 +30,7 @@
     <p class="small">Lookups go directly to Georgia Tech IODA. Choose up to 30 days. Use the finder below if you only know a name.</p>
   </form>
 </div></section>
-<div class="wrap bench"><section class="panel" id="radar-panel" hidden><h2>Dated Cloudflare observations</h2><p id="radar-status"></p><ul id="radar-list"></ul><p>Source: <a href="https://radar.cloudflare.com/outage-center">Cloudflare Radar</a>, <a href="https://creativecommons.org/licenses/by-nc/4.0/">CC BY-NC 4.0</a>. CoolCode filters the saved Canadian annotations by network number. <a href="/radarscope/">Open the complete daily capture</a>.</p></section>
+<div class="wrap bench"><section class="panel" id="radar-panel" hidden><h2>Dated Cloudflare observations</h2><p id="radar-status"></p><ul id="radar-list"></ul><p>Source: <a href="https://radar.cloudflare.com/outage-center">Cloudflare Radar</a>, <a href="https://creativecommons.org/licenses/by-nc/4.0/">CC BY-NC 4.0</a>. The daily Canadian capture is filtered by network number and keeps its own capture period when you change the IODA dates. <a href="/radarscope/">Open the complete daily capture</a>.</p></section>
   <section class="panel" aria-labelledby="finder-title"><header class="panel-head"><h2 id="finder-title">Find an entity code</h2><p class="muted">Search IODA’s country, region or network directory.</p></header>
     <div class="panel-body">
       <form id="finder" class="row">
@@ -45,6 +45,8 @@
   <p id="status" class="state" role="status" aria-live="polite">Load history or try the July 2022 Rogers example.</p>
   <section id="report" class="report" aria-labelledby="result-title" hidden>
     <header class="report-head"><div><h2 id="result-title"></h2><p id="provenance" class="muted"></p></div><div class="actions"><button type="button" id="share">Copy query link</button><a id="dashboard" target="_blank" rel="noopener noreferrer">IODA dashboard ↗</a></div></header>
+    <div class="panel panel-body row"><label class="field">Compare the same UTC dates in another region<select id="comparison-region"><option value="">Choose a province or territory</option>{{REGION_OPTIONS}}</select></label>
+      <a id="comparison-link" target="_blank" rel="noopener" hidden>Open regional comparison in a new tab</a></div>
     <p id="share-status" class="muted" role="status" hidden></p><input id="share-fallback" type="url" aria-label="Shareable Outage Scope query URL" readonly hidden>
     <dl class="stats"><div><dt>IODA detections</dt><dd id="event-count"></dd></div><div><dt>Signals with samples</dt><dd id="signal-count"></dd></div><div><dt>Window</dt><dd id="days-count"></dd></div><div><dt>Time basis</dt><dd>UTC</dd></div></dl>
     <section class="panel" aria-labelledby="signals-title"><header class="panel-head"><h3 id="signals-title">Signal comparison</h3><p class="muted">Plots share the selected time window. Each chart has its own measurement scale. Shaded spans are IODA detections from the same signal.</p></header>

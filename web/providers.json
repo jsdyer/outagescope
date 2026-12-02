@@ -1,7 +1,65 @@
 [
-  {"slug":"eastlink","name":"Eastlink","asn":"11260","context":"Eastlink’s cable and fibre network includes Atlantic Canadian communities. These network-wide signals can miss a local interruption in Halifax or elsewhere.","support":"https://www.eastlink.ca/support"},
-  {"slug":"rogers","name":"Rogers","asn":"812","context":"This view follows Rogers AS812. Other Rogers and former Shaw networks can use different routing systems. The historical July 2022 example below uses this same ASN.","support":"https://www.rogers.com/support/outage"},
-  {"slug":"bell","name":"Bell Canada","asn":"577","context":"This view follows Bell Canada AS577. For the separate Atlantic network, use the Bell Aliant view. Either view can miss a neighbourhood or mobile service issue.","support":"https://support.bell.ca/outage-check"},
-  {"slug":"bell-aliant","name":"Bell Aliant","asn":"855","context":"This view follows Bell’s Atlantic network AS855. A Halifax access issue may have no visible effect on this network-wide signal. Bell Canada AS577 has its own view.","support":"https://support.bell.ca/outage-check"},
-  {"slug":"telus","name":"TELUS","asn":"852","context":"This view follows TELUS AS852. It is useful for checking wide-area changes while investigating home internet issues in communities such as Langley. Mobile, voice and individual lines can behave differently.","support":"https://www.telus.com/en/bc/outages"}
+  {
+    "slug": "eastlink",
+    "name": "Eastlink",
+    "asn": "11260",
+    "context": "Eastlink’s cable and fibre network includes Atlantic Canadian communities. These network-wide signals can miss a local interruption in Halifax or elsewhere.",
+    "support": "https://www.eastlink.ca/support"
+  },
+  {
+    "slug": "rogers",
+    "name": "Rogers",
+    "asn": "812",
+    "context": "This view follows Rogers AS812. Other Rogers and former Shaw networks can use different routing systems. The historical July 2022 example below uses this same ASN.",
+    "support": "https://www.rogers.com/support/outage"
+  },
+  {
+    "slug": "bell",
+    "name": "Bell Canada",
+    "asn": "577",
+    "context": "This view follows Bell Canada AS577. For the separate Atlantic network, use the Bell Aliant view. Either view can miss a neighbourhood or mobile service issue.",
+    "support": "https://support.bell.ca/outage-check"
+  },
+  {
+    "slug": "bell-aliant",
+    "name": "Bell Aliant",
+    "asn": "855",
+    "context": "This view follows Bell’s Atlantic network AS855. A Halifax access issue may have no visible effect on this network-wide signal. Bell Canada AS577 has its own view.",
+    "support": "https://support.bell.ca/outage-check"
+  },
+  {
+    "slug": "telus",
+    "name": "TELUS",
+    "asn": "852",
+    "context": "This view follows TELUS AS852. It is useful for checking wide-area changes while investigating home internet issues in communities such as Langley. Mobile, voice and individual lines can behave differently.",
+    "support": "https://www.telus.com/en/bc/outages"
+  },
+  {
+    "slug": "northwestel",
+    "name": "Northwestel",
+    "asn": "6058",
+    "context": "Northwestel publishes northern service alerts and planned maintenance in local time. For a particular community, compare its notice with AS6058 over the corresponding UTC window. A change on this network can span more than one territory.",
+    "support": "https://www.nwtel.ca/alerts"
+  },
+  {
+    "slug": "sasktel",
+    "name": "SaskTel",
+    "asn": "803",
+    "context": "AS803 is registered to Saskatchewan Telecommunications. SaskTel’s outage bulletins identify the community and affected service. Check that a bulletin concerns internet access before comparing its times with these routing measurements.",
+    "support": "https://www.sasktel.com/outages/"
+  },
+  {
+    "slug": "videotron",
+    "name": "Vidéotron",
+    "asn": "5769",
+    "context": "AS5769 is registered to Videotron Ltee. Vidéotron’s service-status page describes major incidents and provides local support for smaller interruptions. IODA measures the network as a whole.",
+    "support": "https://www.videotron.com/en/support/outages"
+  },
+  {
+    "slug": "cogeco",
+    "name": "Cogeco",
+    "asn": "7992",
+    "context": "AS7992 is registered to Cogeco Connexion Inc. Cogeco’s outage and maintenance checker accepts a postal code. A neighbourhood incident may be too small to appear in IODA’s network-level measurements.",
+    "support": "https://www.cogeco.ca/en/support/outages/"
+  }
 ]

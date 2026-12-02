@@ -9,6 +9,8 @@ const utcText = seconds => new Date(seconds * 1000).toISOString().slice(0,16).re
 const shortUTC = seconds => utcText(seconds).slice(5);
 const dayText = ms => new Date(ms).toISOString().slice(0,10);
 let historyRequest, finderRequest, current;
+let radarRequest;
+const toolRoot = new URL(document.body.dataset.toolRoot, location.href);
 let eventLimit = PAGE;
 const chartInfo = new WeakMap();
 const charts = new ResizeObserver(entries => {
@@ -147,6 +149,8 @@ function drawEvents() {
 
 function render(result) {
   current = result;
+  get('comparison-region').value = '';
+  get('comparison-link').hidden = true;
   get('result-title').textContent = result.events.find(item => item.name)?.name || result.signals.find(item=>item.name)?.name ||
     (result.values.type === 'asn' ? `AS${result.values.code}` : `${result.values.type} · ${result.values.code}`);
   get('provenance').textContent = `${result.values.from} to ${result.values.through} UTC · Georgia Tech IODA · Retrieved ${utcText(Date.now()/1000)} UTC`;
@@ -192,6 +196,7 @@ async function load() {
   const request = historyRequest = new AbortController();
   const values = {type,code,from,through};
   const urls = endpoints(type,code,window);
+  loadRadar(type === 'asn' ? code : null);
   const options = {timeout:24000,signal:request.signal,maxBytes:5_000_000};
   get('submit').disabled = true;
   get('report').hidden = true;
@@ -258,7 +263,7 @@ get('theme').addEventListener('click',()=>{
   for (const chart of document.querySelectorAll('canvas.signal-canvas')) paint(chart,chartInfo.get(chart));
 });
 get('share').addEventListener('click', async () => {
-  const url = shareHref(location.href,current.values);
+  const url = shareHref(toolRoot.href,current.values);
   const notice = get('share-status');
   notice.hidden = false;
   try {
@@ -274,10 +279,22 @@ get('share').addEventListener('click', async () => {
   }
 });
 
+get('comparison-region').addEventListener('change', () => {
+  const code = get('comparison-region').value;
+  const link = get('comparison-link');
+  link.hidden = !code;
+  if (!code || !current) return;
+  const {from, through} = current.values;
+  link.href = shareHref(toolRoot.href, {type:'region', code, from, through});
+});
+
 const params = new URLSearchParams(location.search);
 const saved = {type:params.get('type'),code:params.get('code'),from:params.get('from'),through:params.get('through')};
 if (saved.type && saved.code && saved.from && saved.through && entityCode(saved.type,saved.code)) {
   fillForm(saved);
+  load();
+} else if (params.get('region') && [...get('comparison-region').options].some(option => option.value === params.get('region'))) {
+  fillForm({type:'region',code:params.get('region'),...timeDefaults()});
   load();
 } else if (document.body.dataset.asn) {
   fillForm({type:'asn',code:document.body.dataset.asn,...timeDefaults()});
@@ -288,9 +305,15 @@ if (saved.type && saved.code && saved.from && saved.through && entityCode(saved.
 
 async function loadRadar(asn) {
   const panel = get('radar-panel');
-  panel.hidden = false;
+  radarRequest?.abort();
+  panel.hidden = !asn;
+  get('radar-list').replaceChildren();
+  if (!asn) return;
+  const request = radarRequest = new AbortController();
+  get('radar-status').textContent = 'Looking for dated annotations for AS' + asn + '…';
   try {
-    const data = await fetchJSON('/radarscope/data/current.json',{timeout:8000,maxBytes:1500000});
+    const data = await fetchJSON('/radarscope/data/current.json',{timeout:8000,maxBytes:1500000,signal:request.signal});
+    if (request.signal.aborted) return;
     if (data?.tool !== 'radarscope' || data.status !== 'ready' || !Array.isArray(data.outages) || !Number.isFinite(Date.parse(data.captured_at))) {
       throw new Error('Missing capture');
     }
@@ -305,7 +328,7 @@ async function loadRadar(asn) {
       get('radar-list').append(element('li',text));
     }
   } catch {
+    if (request.signal.aborted) return;
     get('radar-status').textContent = 'The daily Radar capture is unavailable. IODA signals are checked independently.';
   }
 }
-if (document.body.dataset.asn) loadRadar(document.body.dataset.asn);

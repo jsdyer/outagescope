@@ -38,10 +38,24 @@ test('each published provider page has its own ASN, canonical, assets and matchi
   const root=new URL('../',import.meta.url);
   execFileSync('python3',['scripts/build.py'],{cwd:root});
   const records=JSON.parse(await fs.readFile(new URL('web/providers.json',root),'utf8'));
+  const regions=JSON.parse(await fs.readFile(new URL('web/regions.json',root),'utf8')).regions;
+  const directory=await fs.readFile(new URL('dist/regions/index.html',root),'utf8');
+  const sitemap=await fs.readFile(new URL('dist/sitemap.xml',root),'utf8');
+  assert.equal(new Set(regions.map(region=>region.code)).size,13);
+  assert.equal((sitemap.match(/<loc>/g) || []).length,records.length + 2);
+  assert.ok(sitemap.includes('<loc>https://coolcode.ca/outagescope/regions/</loc>'));
+  for(const {code,name,signals} of regions) {
+    assert.ok(directory.includes('href="../?region='+code+'">'+name+'</a>'));
+    assert.ok(directory.includes('/signals/raw/region/'+code+'?'));
+    assert.ok(signals.length > 0);
+  }
   for(const {slug,asn,name} of records){
     const page=await fs.readFile(new URL('dist/'+slug+'/index.html',root),'utf8');
     assert.ok(page.includes('data-asn="'+asn+'"') && page.includes('<h1>'+name+' internet outage signals</h1>'));
     assert.ok(page.includes('rel="canonical" href="https://coolcode.ca/outagescope/'+slug+'/"'));
     assert.ok(page.includes('../app.mjs') && page.includes('id="lookup"'));
+    assert.ok(page.includes('href="../regions/"') && page.includes('data-tool-root="../"'));
+    assert.ok(sitemap.includes('<loc>https://coolcode.ca/outagescope/'+slug+'/</loc>'));
+    assert.ok(page.includes('href="https://rdap.arin.net/registry/autnum/'+asn+'"'));
   }
 });

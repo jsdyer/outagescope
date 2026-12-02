@@ -1,0 +1,120 @@
+{
+  "sample_date": "2026-11-30",
+  "regions": [
+    {
+      "name": "Alberta",
+      "code": "575",
+      "signals": [
+        "bgp",
+        "ping-slash24",
+        "merit-nt"
+      ]
+    },
+    {
+      "name": "British Columbia",
+      "code": "576",
+      "signals": [
+        "bgp",
+        "ping-slash24",
+        "merit-nt"
+      ]
+    },
+    {
+      "name": "Manitoba",
+      "code": "573",
+      "signals": [
+        "bgp",
+        "ping-slash24",
+        "merit-nt"
+      ]
+    },
+    {
+      "name": "New Brunswick",
+      "code": "582",
+      "signals": [
+        "bgp",
+        "ping-slash24",
+        "merit-nt"
+      ]
+    },
+    {
+      "name": "Newfoundland and Labrador",
+      "code": "584",
+      "signals": [
+        "bgp",
+        "ping-slash24",
+        "merit-nt"
+      ]
+    },
+    {
+      "name": "Northwest Territories",
+      "code": "578",
+      "signals": [
+        "bgp",
+        "ping-slash24"
+      ]
+    },
+    {
+      "name": "Nova Scotia",
+      "code": "583",
+      "signals": [
+        "bgp",
+        "ping-slash24",
+        "merit-nt"
+      ]
+    },
+    {
+      "name": "Nunavut",
+      "code": "577",
+      "signals": [
+        "bgp",
+        "ping-slash24",
+        "merit-nt"
+      ]
+    },
+    {
+      "name": "Ontario",
+      "code": "580",
+      "signals": [
+        "bgp",
+        "ping-slash24",
+        "merit-nt"
+      ]
+    },
+    {
+      "name": "Prince Edward Island",
+      "code": "585",
+      "signals": [
+        "bgp",
+        "ping-slash24"
+      ]
+    },
+    {
+      "name": "Québec",
+      "code": "581",
+      "signals": [
+        "bgp",
+        "ping-slash24",
+        "merit-nt"
+      ]
+    },
+    {
+      "name": "Saskatchewan",
+      "code": "574",
+      "signals": [
+        "bgp",
+        "ping-slash24",
+        "merit-nt"
+      ]
+    },
+    {
+      "name": "Yukon",
+      "code": "579",
+      "signals": [
+        "bgp",
+        "ping-slash24",
+        "merit-nt"
+      ]
+    }
+  ]
+}

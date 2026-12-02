@@ -1,7 +1,7 @@
 {
   "id": "outagescope",
   "title": "Canadian Internet Outage Check",
-  "description": "Check recent ISP connectivity signals for Eastlink, Rogers, Bell and TELUS and inspect dated outage history.",
+  "description": "Check internet connectivity measurements for nine Canadian ISP networks and all 13 provinces and territories, or compare two regions over the same UTC dates.",
   "category": "liminal-tools",
   "tags": [
     "ioda",
@@ -9,7 +9,13 @@
     "outage",
     "connectivity",
     "ping",
-    "bgp"
+    "bgp",
+    "Northwestel",
+    "SaskTel",
+    "Vidéotron",
+    "Cogeco",
+    "provinces",
+    "territories"
   ],
   "icon": "chart-no-axes-column-decreasing",
   "url": "/outagescope/",
