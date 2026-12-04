@@ -1,5 +1,5 @@
 import {element, fetchJSON, get, initTheme, setStatus} from './common.mjs';
-import {nearest, statistics, DAY, SOURCES, durationLabel, endpoints, entityCode, extractEntities, extractEvents, extractSignals, parseWindow, searchEndpoint, shareHref, sourceLabel} from './model.mjs?v=units';
+import {axisBounds, nearest, statistics, DAY, SOURCES, durationLabel, endpoints, entityCode, extractEntities, extractEvents, extractSignals, parseWindow, searchEndpoint, shareHref, sourceLabel} from './model.mjs?v=axis';
 
 initTheme();
 const PAGE = 35;
@@ -53,9 +53,7 @@ function paint(canvas, model) {
   ctx.scale(ratio,ratio);
   const style=getComputedStyle(document.documentElement);
   const top=12,right=width-rightMargin,bottom=height-32;
-  const pad=high===low ? Math.max(1,Math.abs(high)*.01) : (high-low)*.05;
-  const minimum=get('zoom').checked ? Math.max(0,low-pad) : 0;
-  const maximum=high+pad;
+  const {minimum,maximum,intervals}=axisBounds(low,high,get('zoom').checked);
   const x=t=>left+(t-window.from)*(right-left)/(window.until-window.from);
   const y=v=>bottom-(v-minimum)*(bottom-top)/(maximum-minimum);
   ctx.fillStyle='#d0863b35';
@@ -68,7 +66,8 @@ function paint(canvas, model) {
   ctx.strokeStyle=style.getPropertyValue('--line');
   ctx.fillStyle=style.getPropertyValue('--muted');
   ctx.textAlign='right';
-  for(const fraction of [0,.25,.5,.75,1]){
+  for(let i=0;i<=intervals;i++){
+    const fraction=i/intervals;
     const amount=minimum+(maximum-minimum)*fraction,row=y(amount);
     ctx.beginPath();ctx.moveTo(left,row);ctx.lineTo(right,row);ctx.stroke();
     ctx.fillText(number.format(amount),left-7,row,left-9);

@@ -118,3 +118,15 @@ export function nearest(series,time) {
   const index=Math.round((time-series.samples[0].t)/series.step);
   return series.samples[index]??null;
 }
+
+// Use round tick intervals. Keep the zero baseline unless the visitor zooms.
+export function axisBounds(low,high,zoom){
+  const start=zoom?low:0;
+  const span=high-start || Math.max(1,high*.04);
+  const raw=span/4;
+  const magnitude=10**Math.floor(Math.log10(raw));
+  const step=[1,2,2.5,5,10].map(n=>n*magnitude).find(n=>n>=raw)??10*magnitude;
+  const minimum=Math.max(0,Math.floor((start-(zoom&&start===high?span/2:0))/step)*step);
+  const intervals=Math.max(1,Math.ceil((high-minimum)/step));
+  return {minimum,maximum:minimum+intervals*step,intervals};
+}

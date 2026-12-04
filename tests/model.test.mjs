@@ -70,3 +70,12 @@ test('window statistics retain zeros, ignore gaps and choose the first tied low'
  assert.equal(nearest(series,31).v,3);
  assert.equal(nearest(series,300),null);
 });
+
+import {axisBounds} from '../web/model.mjs';
+test('axis intervals use readable numbers and cover narrow and flat selections',()=>{
+ assert.deepEqual(axisBounds(75,8554,false),{minimum:0,maximum:10000,intervals:4});
+ for(const [low,high] of [[0,0],[2.35,2.35],[21001,21007],[0.003,0.019]]){
+  const a=axisBounds(low,high,true);
+  assert.ok(a.minimum<=low && a.maximum>=high && a.maximum>a.minimum);
+ }
+});
