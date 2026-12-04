@@ -9,7 +9,7 @@
 <title>{{TITLE}} · CoolCode</title>
 <link rel="icon" href="data:,">
 <link rel="stylesheet" href="./style.css">
-<script type="module" src="./app.mjs"></script>
+<script type="module" src="./app.mjs?v=units"></script>
 <script defer src="/assets/tool-metrics.js" referrerpolicy="no-referrer"></script>
 </head>
 <body data-tool-root="{{BASE}}">
@@ -30,7 +30,9 @@
     <p class="small">Lookups go directly to Georgia Tech IODA. Choose up to 30 days. Use the finder below if you only know a name.</p>
   </form>
 </div></section>
-<div class="wrap bench"><section class="panel" id="radar-panel" hidden><h2>Dated Cloudflare observations</h2><p id="radar-status"></p><ul id="radar-list"></ul><p>Source: <a href="https://radar.cloudflare.com/outage-center">Cloudflare Radar</a>, <a href="https://creativecommons.org/licenses/by-nc/4.0/">CC BY-NC 4.0</a>. The daily Canadian capture is filtered by network number and keeps its own capture period when you change the IODA dates. <a href="/radarscope/">Open the complete daily capture</a>.</p></section>
+<div class="wrap bench"><details class="panel panel-body"><summary>How to read a drop on the graph · Rogers example</summary>
+<p>On July 8, 2022 at 08:50 UTC, IODA’s active probing signal for Rogers AS812 fell to 75 responsive address blocks. The four-day median was 7,663. The vertical axis counts groups of IPv4 addresses. You cannot convert that fall into a count or percentage of customers offline.</p>
+<p><a href="{{BASE}}?type=asn&amp;code=812&amp;from=2022-07-07&amp;through=2022-07-10">Explore July 7–10</a> · <a href="https://api.ioda.inetintel.cc.gatech.edu/v2/signals/raw/asn/812?from=1657152000&amp;until=1657497600&amp;maxPoints=640">Check the IODA samples</a>. Use the ping-slash24 series, with ten minutes between samples. The median uses all 576 available readings.</p></details><section class="panel" id="radar-panel" hidden><h2>Dated Cloudflare observations</h2><p id="radar-status"></p><ul id="radar-list"></ul><p>Source: <a href="https://radar.cloudflare.com/outage-center">Cloudflare Radar</a>, <a href="https://creativecommons.org/licenses/by-nc/4.0/">CC BY-NC 4.0</a>. The daily Canadian capture is filtered by network number and keeps its own capture period when you change the IODA dates. <a href="/radarscope/">Open the complete daily capture</a>.</p></section>
   <section class="panel" aria-labelledby="finder-title"><header class="panel-head"><h2 id="finder-title">Find an entity code</h2><p class="muted">Search IODA’s country, region or network directory.</p></header>
     <div class="panel-body">
       <form id="finder" class="row">
@@ -42,14 +44,18 @@
       <ul id="find-results" class="item-list"></ul>
     </div>
   </section>
-  <p id="status" class="state" role="status" aria-live="polite">Load history or try the July 2022 Rogers example.</p>
+  <p id="status" tabindex="-1" class="state" role="status" aria-live="polite">Load history or try the July 2022 Rogers example.</p>
   <section id="report" class="report" aria-labelledby="result-title" hidden>
     <header class="report-head"><div><h2 id="result-title"></h2><p id="provenance" class="muted"></p></div><div class="actions"><button type="button" id="share">Copy query link</button><a id="dashboard" target="_blank" rel="noopener noreferrer">IODA dashboard ↗</a></div></header>
     <div class="panel panel-body row"><label class="field">Compare the same UTC dates in another region<select id="comparison-region"><option value="">Choose a province or territory</option>{{REGION_OPTIONS}}</select></label>
       <a id="comparison-link" target="_blank" rel="noopener" hidden>Open regional comparison in a new tab</a></div>
     <p id="share-status" class="muted" role="status" hidden></p><input id="share-fallback" type="url" aria-label="Shareable Outage Scope query URL" readonly hidden>
     <dl class="stats"><div><dt>IODA detections</dt><dd id="event-count"></dd></div><div><dt>Signals with samples</dt><dd id="signal-count"></dd></div><div><dt>Window</dt><dd id="days-count"></dd></div><div><dt>Time basis</dt><dd>UTC</dd></div></dl>
-    <section class="panel" aria-labelledby="signals-title"><header class="panel-head"><h3 id="signals-title">Signal comparison</h3><p class="muted">Plots share the selected time window. Each chart has its own measurement scale. Shaded spans are IODA detections from the same signal.</p></header>
+    <section class="panel" aria-labelledby="signals-title"><header class="panel-head"><h3 id="signals-title">What fell, and when?</h3>
+      <p>Read left to right for time (UTC). Higher means more address blocks or source addresses were visible to that measurement. Each chart has its own vertical scale. A /24 is a group of 256 IPv4 addresses. These counts cannot tell you how many customers lost service or how fast their internet was.</p>
+      <p>Look for drops at the same time across several charts. Amber shading marks a detection by IODA for that signal. A break in the line means a reading is missing. IODA can combine samples over time, so counts can include decimals.</p>
+      <div id="chart-controls" hidden><p>Tap a chart, move the pointer or use a slider to compare the nearest sample on every chart. Each reading shows its own time. Start at the first chart’s lowest point. The median is the middle of the available readings in your selected window. It can include the disruption itself.</p>
+      <label><input type="checkbox" id="zoom"> Zoom each vertical axis to its observed range. Leave unchecked to start at zero.</label></div></header>
       <div id="signals" class="stack panel-body"></div>
     </section>
     <section class="panel" aria-labelledby="events-title">
@@ -60,7 +66,7 @@
     </section>
   </section>
   <section class="panel" aria-labelledby="method"><header class="panel-head"><h2 id="method">About the measurements</h2></header><div class="panel-body">
-    <p>A decline may reflect a connectivity disruption, differences in collection or a change in ordinary traffic. Compare signals before drawing conclusions about cause or reach. Missing data and a lookup with no detections leave network health unknown.</p>
+    <p>Try <a href="{{BASE}}?type=asn&amp;code=812&amp;from=2022-07-07&amp;through=2022-07-10">Rogers on July 8, 2022</a>. Choose the low point on the active probing chart. Check whether routing visibility also fell, then move the slider forward to see when each signal rose again.</p><p>A decline may reflect a connectivity disruption, differences in collection or a change in ordinary traffic. Compare signals before drawing conclusions about cause or reach. Missing data and a lookup with no detections leave network health unknown.</p>
     <p>Source: <a href="https://ioda.inetintel.cc.gatech.edu/">Internet Outage Detection and Analysis</a> (IODA), Georgia Tech. Results are fetched from the <a href="https://api.ioda.inetintel.cc.gatech.edu/v2/docs">public API</a> and displayed in this tab. Outage Scope does not mirror the measurements. Read IODA’s <a href="https://ioda.inetintel.cc.gatech.edu/reports/watch-iodas-animation-videos-understanding-internet-connectivity-one-signal-at-a-time/">signal explanations</a>.</p>
   </div></section>
 </div>

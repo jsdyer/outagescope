@@ -2,9 +2,9 @@ export const API = 'https://api.ioda.inetintel.cc.gatech.edu/v2/';
 export const PAGE = 'https://ioda.inetintel.cc.gatech.edu/';
 export const DAY = 86400;
 export const SOURCES = Object.freeze({
-  bgp: {label: 'BGP visibility', detail: 'Observed visibility of Internet routing announcements.'},
-  'ping-slash24': {label: 'Active probing', detail: 'Responses from tested IPv4 network blocks.'},
-  'merit-nt': {label: 'Background traffic', detail: 'Unsolicited traffic seen by the Merit Network Telescope.'},
+  bgp: {label:'Routing visibility (BGP)',unit:'visible IPv4 /24 blocks',detail:'How many address blocks can other networks see a route to? A drop means fewer blocks were visible to the routing collectors.'},
+  'ping-slash24': {label:'Active probing',unit:'responsive IPv4 /24 blocks',detail:'How many tested blocks does IODA judge reachable from probe replies? A drop means fewer blocks appeared reachable. Filtering or measurement changes can also affect replies.'},
+  'merit-nt': {label:'Background traffic',unit:'distinct source IPs per minute',detail:'How many different addresses sent unsolicited traffic to the Merit Network Telescope? A drop means fewer sources appeared there. Ordinary traffic patterns can also change this signal.'},
 });
 
 export function entityCode(type, raw) {
@@ -103,4 +103,18 @@ export function shareHref(href, values) {
   url.search = new URLSearchParams(values);
   url.hash = '';
   return url.href;
+}
+
+export function statistics(samples) {
+  const known=samples.filter(p=>p.v!==null);
+  if(!known.length)return null;
+  const sorted=known.map(p=>p.v).sort((a,b)=>a-b);
+  const m=Math.floor(sorted.length/2);
+  const median=sorted.length%2?sorted[m]:(sorted[m-1]+sorted[m])/2;
+  return {lowest:known.find(p=>p.v===sorted[0]),high:sorted.at(-1),median};
+}
+
+export function nearest(series,time) {
+  const index=Math.round((time-series.samples[0].t)/series.step);
+  return series.samples[index]??null;
 }

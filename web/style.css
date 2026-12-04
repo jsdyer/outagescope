@@ -99,3 +99,16 @@ th {color:var(--muted);font:700 .75rem/1.3 var(--mono)}
 #share-fallback {width:min(100%,42rem)}
 @media(max-width:460px){.query-fields input[type=date]{font-size:.78rem;padding-inline:.26rem}}
 .providers{padding:1rem;margin-bottom:1rem;border-block:1px solid currentColor}.providers p{margin:.5rem 0}.providers a{display:inline-block;padding:.3rem .1rem}#radar-panel{padding:1rem}
+#signals article{min-width:0}
+.signal-heading{display:block}
+.signal-heading h4{font-size:1.18rem}
+.signal-heading p,.panel-head p{max-width:88ch;margin-top:.35rem}
+.axis-title{display:block;margin-top:1rem;white-space:pre-wrap}
+.signal-canvas{height:13rem;cursor:crosshair}
+#signals input[type=range]{display:block;width:100%;min-height:2rem;accent-color:var(--accent);padding:0}
+#signals button{margin:.5rem 0;font-size:.85rem}
+.reading{font-weight:700;font-variant-numeric:tabular-nums;color:var(--accent)}
+.signal-table{max-height:24rem;overflow:auto}
+#chart-controls{margin-top:.65rem}
+#zoom{width:auto;display:inline;vertical-align:middle;accent-color:var(--accent)}
+#chart-controls label{display:block;margin-top:.65rem}

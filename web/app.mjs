@@ -1,10 +1,10 @@
 import {element, fetchJSON, get, initTheme, setStatus} from './common.mjs';
-import {DAY, SOURCES, durationLabel, endpoints, entityCode, extractEntities, extractEvents, extractSignals, parseWindow, searchEndpoint, shareHref, sourceLabel} from './model.mjs';
+import {nearest, statistics, DAY, SOURCES, durationLabel, endpoints, entityCode, extractEntities, extractEvents, extractSignals, parseWindow, searchEndpoint, shareHref, sourceLabel} from './model.mjs?v=units';
 
 initTheme();
 const PAGE = 35;
 const format = new Intl.NumberFormat('en-CA', {maximumFractionDigits:2});
-const brief = new Intl.NumberFormat('en-CA', {notation:'compact',maximumFractionDigits:1});
+
 const utcText = seconds => new Date(seconds * 1000).toISOString().slice(0,16).replace('T',' ');
 const shortUTC = seconds => utcText(seconds).slice(5);
 const dayText = ms => new Date(ms).toISOString().slice(0,10);
@@ -37,94 +37,141 @@ function updateCodeHint() {
   get('code').placeholder = {country:'CA',region:'Use the region finder',asn:'AS812'}[get('type').value] || '';
 }
 
-function paint(canvas, {series,window,events,minimum,maximum}) {
-  const {width:cssWidth,height:cssHeight} = canvas.getBoundingClientRect();
-  if (!cssWidth || !cssHeight) return;
-  const ratio = Math.min(devicePixelRatio || 1, 2);
-  canvas.width = Math.round(cssWidth * ratio);
-  canvas.height = Math.round(cssHeight * ratio);
-  const ctx = canvas.getContext('2d');
+const left = 85;
+const rightMargin = 10;
+const number = new Intl.NumberFormat('en-CA',{maximumFractionDigits:5});
+
+function paint(canvas, model) {
+  const {series,window,events,low,high,selected}=model;
+  const {width,height}=canvas.getBoundingClientRect();
+  if (!width || !height) return;
+  const ratio=Math.min(devicePixelRatio || 1,2);
+  canvas.width=Math.round(width*ratio);
+  canvas.height=Math.round(height*ratio);
+  const ctx=canvas.getContext('2d');
   if (!ctx) return;
   ctx.scale(ratio,ratio);
-  const style = getComputedStyle(document.documentElement);
-  const top = 9, left = 48, right = cssWidth - 8, bottom = cssHeight - 24;
-  const range = maximum - minimum;
-  const x = t => left + (t - window.from) * (right - left) / (window.until - window.from);
-  const y = v => bottom - (v - minimum) * (bottom - top) / range;
-  ctx.fillStyle = '#d0863b28';
-  for (const event of events) {
-    const start = Math.max(window.from,event.start), end = Math.min(window.until,event.start + event.duration);
-    if (end > start) ctx.fillRect(x(start),top,Math.max(1,x(end) - x(start)),bottom - top);
+  const style=getComputedStyle(document.documentElement);
+  const top=12,right=width-rightMargin,bottom=height-32;
+  const pad=high===low ? Math.max(1,Math.abs(high)*.01) : (high-low)*.05;
+  const minimum=get('zoom').checked ? Math.max(0,low-pad) : 0;
+  const maximum=high+pad;
+  const x=t=>left+(t-window.from)*(right-left)/(window.until-window.from);
+  const y=v=>bottom-(v-minimum)*(bottom-top)/(maximum-minimum);
+  ctx.fillStyle='#d0863b35';
+  for(const event of events){
+    const start=Math.max(window.from,event.start),end=Math.min(window.until,event.start+event.duration);
+    if(end>start)ctx.fillRect(x(start),top,Math.max(1,x(end)-x(start)),bottom-top);
   }
-  ctx.font = '10px monospace'; ctx.textBaseline = 'middle';
-  ctx.strokeStyle = style.getPropertyValue('--line');
-  ctx.fillStyle = style.getPropertyValue('--muted');
-  ctx.textAlign = 'right';
-  ctx.lineWidth = 1;
-  for (const fraction of [0,.5,1]) {
-    const amount = minimum + range * fraction, row = y(amount);
-    ctx.beginPath(); ctx.moveTo(left,row); ctx.lineTo(right,row); ctx.stroke();
-    ctx.fillText(brief.format(amount),left - 5,row);
+  ctx.font='12px system-ui';
+  ctx.textBaseline='middle';
+  ctx.strokeStyle=style.getPropertyValue('--line');
+  ctx.fillStyle=style.getPropertyValue('--muted');
+  ctx.textAlign='right';
+  for(const fraction of [0,.25,.5,.75,1]){
+    const amount=minimum+(maximum-minimum)*fraction,row=y(amount);
+    ctx.beginPath();ctx.moveTo(left,row);ctx.lineTo(right,row);ctx.stroke();
+    ctx.fillText(number.format(amount),left-7,row,left-9);
   }
-  const tickCount = cssWidth > 660 ? 4 : cssWidth > 390 ? 3 : 2;
-  for (let i=0;i<tickCount;i++) {
-    const fraction = i/(tickCount-1), time = window.from + fraction * (window.until-window.from);
-    ctx.textAlign = i===0?'left':i===tickCount-1?'right':'center';
-    ctx.fillText(shortUTC(time),x(time),cssHeight - 11);
+  const ticks=width>650?5:width>410?3:2;
+  for(let i=0;i<ticks;i++){
+    const t=window.from+i/(ticks-1)*(window.until-window.from);
+    ctx.textAlign=i===0?'left':i===ticks-1?'right':'center';
+    ctx.fillText(shortUTC(t),x(t),height-13);
   }
-  ctx.beginPath(); ctx.lineWidth = 2; ctx.lineJoin = 'round'; ctx.lineCap = 'round';
-  ctx.strokeStyle = style.getPropertyValue('--accent');
-  let connect = false, plotted = 0;
-  for (const point of series.samples) {
-    if (point.v === null) {connect = false; continue;}
-    if (connect) ctx.lineTo(x(point.t),y(point.v)); else ctx.moveTo(x(point.t),y(point.v));
-    connect = true;
-    plotted++;
-  }
+  ctx.strokeStyle=ctx.fillStyle=style.getPropertyValue('--accent');
+  ctx.lineWidth=2;ctx.lineJoin='round';ctx.lineCap='round';
+  ctx.beginPath();
+  series.samples.forEach((point,i)=>{
+    if(point.v===null)return;
+    if(series.samples[i-1]?.v!=null)ctx.lineTo(x(point.t),y(point.v));
+    else {
+      ctx.moveTo(x(point.t),y(point.v));
+      if(series.samples[i+1]?.v==null)ctx.fillRect(x(point.t)-2,y(point.v)-2,4,4);
+    }
+  });
   ctx.stroke();
-  if (plotted === 1) {
-    const point = series.samples.find(sample => sample.v !== null);
-    ctx.fillStyle = ctx.strokeStyle;
-    ctx.beginPath(); ctx.arc(x(point.t),y(point.v),3,0,2*Math.PI); ctx.fill();
+  ctx.strokeStyle=style.getPropertyValue('--ink');
+  ctx.setLineDash([4,4]);ctx.lineWidth=1.5;
+  ctx.beginPath();ctx.moveTo(x(selected),top);ctx.lineTo(x(selected),bottom);ctx.stroke();
+  const point=nearest(series,selected);
+  if(point?.v!=null){
+    ctx.beginPath();ctx.arc(x(point.t),y(point.v),5,0,2*Math.PI);ctx.fill();
+  }
+}
+
+function inspect(time){
+  for(const canvas of document.querySelectorAll('#signals canvas')){
+    const model=chartInfo.get(canvas);
+    const {series,slider,readout,median}=model;
+    model.selected=time;
+    const point=nearest(series,time);
+    const index=Math.round((time-series.samples[0].t)/series.step);
+    slider.value=String(Math.max(0,Math.min(series.samples.length-1,index)));
+    const actual=point?.t??time;
+    let text=utcText(actual)+' UTC · ';
+    if(point?.v==null)text+='No measurement here';
+    else {
+      text+=number.format(point.v)+' '+SOURCES[series.source].unit;
+      if(median>0){
+        const change=100*(point.v-median)/median;
+        text+=change===0?' · At the window median':' · '+format.format(Math.abs(change))+'% '+(change<0?'below':'above')+' the window median';
+      }
+    }
+    readout.textContent=text;
+    slider.setAttribute('aria-valuetext',text);
+    paint(canvas,model);
   }
 }
 
 function seriesBox(series,window,events) {
-  const article = element('article');
-  const heading = element('div',undefined,'signal-heading');
-  heading.append(element('h4',sourceLabel(series.source)),element('p',SOURCES[series.source].detail,'muted'));
-  const chart = element('canvas',undefined,'signal-canvas');
+  const article=element('article');
+  const {label,detail,unit}=SOURCES[series.source];
+  const known=series.samples.filter(p=>p.v!==null);
+  const {lowest,high,median}=statistics(series.samples);
+  const low=lowest.v;
+  const heading=element('div',undefined,'signal-heading');
+  heading.append(element('h4',label),element('p',detail));
+  const summary=element('p','Window median '+number.format(median)+' · Lowest '+number.format(low)+' · Highest '+number.format(high));
+  const jump=element('button','Inspect low · '+utcText(lowest.t)+' UTC');
+  jump.type='button';
+  jump.onclick=()=>inspect(lowest.t);
+  const chart=element('canvas',undefined,'signal-canvas');
   chart.setAttribute('role','img');
-  const known = series.samples.filter(sample => sample.v !== null);
-  const values = known.map(sample => sample.v);
-  const low = Math.min(...values), high = Math.max(...values);
-  const padding = Math.max((high-low)*.045,Math.abs(high)*.001,.0001);
-  const minimum = low >= 0 ? Math.max(0,low-padding) : low-padding;
-  const maximum = high+padding;
-  const latest = known.at(-1);
-  chart.setAttribute('aria-label',`${sourceLabel(series.source)} line plot. Lowest observed ${format.format(low)}, highest ${format.format(high)}, last value ${format.format(latest.v)}.`);
-  const caption = element('p',`${known.length.toLocaleString()} measured points · ${series.samples.length - known.length} missing · Interval ${durationLabel(series.step)} · Last ${format.format(latest.v)} at ${utcText(latest.t)} UTC`,'chart-caption');
-  const disclosure = element('details',undefined,'signal-table');
-  const table = element('table'), head = element('thead'), titles = element('tr');
-  for (const label of ['Time UTC','Value']) {
-    const cell = element('th', label);
-    cell.scope = 'col';
-    titles.append(cell);
-  }
-  head.append(titles);
-  const body = element('tbody');
-  const indices = new Set();
-  for (let i=0;i<12;i++) indices.add(Math.round(i*(series.samples.length-1)/11));
-  for (const index of indices) {
-    const {t,v} = series.samples[index];
-    const row = element('tr');
-    row.append(element('td',utcText(t)),element('td',v === null ? 'Missing' : format.format(v)));
-    body.append(row);
-  }
-  table.append(head,body);
-  disclosure.append(element('summary',`Sample table · ${indices.size} points`),table);
-  article.append(heading,chart,caption,disclosure);
-  chartInfo.set(chart,{series,window,minimum,maximum,events:events.filter(event=>event.source===series.source)});
+  chart.setAttribute('aria-label',label+' over time in UTC, measured in '+unit+'. '+summary.textContent);
+  const slider=element('input');
+  slider.type='range';slider.min='0';slider.max=String(series.samples.length-1);slider.step='1';
+  slider.setAttribute('aria-label','Inspect '+label+' by time');
+  slider.oninput=()=>inspect(series.samples[Number(slider.value)].t);
+  const readout=element('p',undefined,'reading');
+  const pointAt=event=>{
+    const rect=chart.getBoundingClientRect();
+    const fraction=Math.max(0,Math.min(1,(event.clientX-rect.left-left)/(rect.width-left-rightMargin)));
+    const time=window.from+fraction*(window.until-window.from);
+    inspect(nearest(series,time)?.t??time);
+  };
+  chart.addEventListener('click',pointAt);
+  chart.addEventListener('pointermove',event=>{if(event.pointerType==='mouse')pointAt(event);});
+  const caption=element('p',known.length.toLocaleString()+' readings · '+(series.samples.length-known.length)+' missing slots · '+durationLabel(series.step)+' between samples · Last reading '+number.format(known.at(-1).v)+' at '+utcText(known.at(-1).t)+' UTC','chart-caption');
+  const disclosure=element('details',undefined,'signal-table');
+  disclosure.append(element('summary','All '+series.samples.length.toLocaleString()+' sample times and values'));
+  disclosure.addEventListener('toggle',()=>{
+    if(!disclosure.open||disclosure.querySelector('table'))return;
+    const table=element('table'),head=element('thead'),titles=element('tr'),body=element('tbody');
+    for(const text of ['Time UTC',unit]){
+      const cell=element('th',text);cell.scope='col';titles.append(cell);
+    }
+    head.append(titles);
+    for(const {t,v} of series.samples){
+      const row=element('tr');
+      row.append(element('td',utcText(t)),element('td',v===null?'Missing':String(v)));
+      body.append(row);
+    }
+    table.append(head,body);disclosure.append(table);
+  });
+  const axis=element('strong','↑ '+unit+'   ·   Time in UTC →','axis-title');
+  article.append(heading,summary,jump,axis,chart,slider,readout,caption,disclosure);
+  chartInfo.set(chart,{series,window,low,high,median,slider,readout,selected:lowest.t,events:events.filter(e=>e.source===series.source)});
   charts.observe(chart);
   return article;
 }
@@ -170,6 +217,8 @@ function render(result) {
   get('signals').replaceChildren(...(result.signals.length ?
     result.signals.map(series=>seriesBox(series,result.window,result.events)) :
     [element('p',result.signalError ? 'Signal data unavailable.' : 'No primary signal samples were returned for this selection.','muted')]));
+  get('chart-controls').hidden=!result.signals.length;
+  if(result.signals.length)inspect(statistics(result.signals[0].samples).lowest.t);
   const options = [...new Set(result.events.map(event=>event.source))];
   get('screen').replaceChildren(new Option('All signals',''),...options.map(source=>new Option(sourceLabel(source),source)));
   eventLimit = PAGE;
@@ -253,12 +302,15 @@ async function lookupEntities(event) {
 }
 
 get('finder').addEventListener('submit',lookupEntities);
-get('lookup').addEventListener('submit',event=>{event.preventDefault();load();});
+get('lookup').addEventListener('submit',event=>{event.preventDefault();load();get('status').focus();});
 get('type').addEventListener('change',()=>{get('code').value='';updateCodeHint();});
-get('canada').addEventListener('click',()=>{fillForm({type:'country',code:'CA',...timeDefaults()});load();});
-get('rogers').addEventListener('click',()=>{fillForm({type:'asn',code:'812',from:'2022-07-07',through:'2022-07-10'});load();});
+get('canada').addEventListener('click',()=>{fillForm({type:'country',code:'CA',...timeDefaults()});load();get('status').focus();});
+get('rogers').addEventListener('click',()=>{fillForm({type:'asn',code:'812',from:'2022-07-07',through:'2022-07-10'});load();get('status').focus();});
 get('screen').addEventListener('change',()=>{eventLimit=PAGE;drawEvents();});
 get('more').addEventListener('click',()=>{eventLimit+=PAGE;drawEvents();});
+get('zoom').addEventListener('change',()=>{
+  for(const chart of document.querySelectorAll('canvas.signal-canvas'))paint(chart,chartInfo.get(chart));
+});
 get('theme').addEventListener('click',()=>{
   for (const chart of document.querySelectorAll('canvas.signal-canvas')) paint(chart,chartInfo.get(chart));
 });

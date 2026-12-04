@@ -59,3 +59,14 @@ test('each published provider page has its own ASN, canonical, assets and matchi
     assert.ok(page.includes('href="https://rdap.arin.net/registry/autnum/'+asn+'"'));
   }
 });
+
+import {statistics,nearest} from '../web/model.mjs';
+test('window statistics retain zeros, ignore gaps and choose the first tied low',()=>{
+ const samples=[null,3,0,0,10].map((v,i)=>({t:i*60,v}));
+ assert.deepEqual(statistics(samples),{lowest:samples[2],high:10,median:1.5});
+ assert.equal(statistics([{t:0,v:null}]),null);
+ const series={step:60,samples};
+ assert.equal(nearest(series,29).v,null);
+ assert.equal(nearest(series,31).v,3);
+ assert.equal(nearest(series,300),null);
+});

@@ -1,7 +1,7 @@
 {
   "id": "outagescope",
   "title": "Canadian Internet Outage Check",
-  "description": "Check internet connectivity measurements for nine Canadian ISP networks and all 13 provinces and territories, or compare two regions over the same UTC dates.",
+  "description": "Explore Canadian internet disruptions by network or region. Compare changes in visible routes, responsive address blocks and background traffic at the same time.",
   "category": "liminal-tools",
   "tags": [
     "ioda",
@@ -12,10 +12,12 @@
     "bgp",
     "Northwestel",
     "SaskTel",
-    "Vidéotron",
+    "Vid\u00e9otron",
     "Cogeco",
     "provinces",
-    "territories"
+    "territories",
+    "address blocks",
+    "internet outage history"
   ],
   "icon": "chart-no-axes-column-decreasing",
   "url": "/outagescope/",
