@@ -29,3 +29,11 @@ Run `python3 tests/chart_browser.py` after building with Playwright and Chromium
 The [provincial and territorial directory](https://coolcode.ca/outagescope/regions/) opens a rolling seven-date IODA region query for each of the ten provinces and three territories. A completed lookup can open another region in a second tab using exactly the same date fields. Network-wide measurements may span several provinces. Region codes identify the geographic aggregate assigned by IODA.
 
 The directory’s dated signal-availability example is a manually reviewed reference. Each row links to its exact public IODA request. The per-series sample limit was two. A signal is listed if its response had at least one non-null numeric value. Open a current query for other dates and sampling detail. Provider pages link to the registered ASN and the operator’s own local service notices or support page. The application reads published observations and sends no measurement traffic to an ISP.
+
+### Navigation on subpages
+
+Keep the CoolCode tool home link and search on independently opened records
+and guides. Pages without the shared layout use `/assets/tool-finder.js` alone,
+which adds no visit counter. After editing a template, run
+`python3 scripts/build.py` and publish through the existing main branch
+workflow. Check a nested page on CoolCode after deployment.

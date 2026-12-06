@@ -23,7 +23,7 @@ def build_directory(output, tool, capture):
                     f'<td>{samples} · <a href="{source}" aria-label="Source sample for {name}">Source</a></td></tr>')
     page = f"""<!doctype html><html lang="en-CA"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="{description}">
-<title>{title} · Outage Scope</title><link rel="stylesheet" href="../style.css"></head>
+<title>{title} · Outage Scope</title><link rel="stylesheet" href="../style.css"><script defer src="/assets/tool-finder.js" referrerpolicy="no-referrer"></script></head>
 <body><a class="skip" href="#regions">Skip to regions</a>
 <header class="mast"><div class="wrap"><a class="brand" href="/">CoolCode.ca</a><a href="../">Outage Scope</a></div></header>
 <main><section class="hero"><div class="wrap"><div><p class="eyebrow">Outage Scope</p><h1>{title}</h1></div>
