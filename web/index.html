@@ -9,48 +9,53 @@
 <title>{{TITLE}} · CoolCode</title>
 <link rel="icon" href="data:,">
 <link rel="stylesheet" href="./style.css">
-<script type="module" src="./app.mjs?v=axis"></script>
+<link rel="stylesheet" href="{{BASE}}scope.css">
+<script type="module" src="./app.mjs?v=scope"></script>
 <script defer src="/assets/tool-metrics.js" referrerpolicy="no-referrer"></script>
 </head>
 <body data-tool-root="{{BASE}}">
 <a class="skip" href="#main">Skip to outage lookup</a>
-<header class="mast"><div class="wrap"><a class="brand" href="https://coolcode.ca/#workbench"><b aria-hidden="true">&gt;_</b>CoolCode<em>.ca</em></a><button id="theme" type="button" aria-pressed="false">Dark mode</button></div></header>
+<header class="mast"><div class="wrap"><a class="brand" href="https://coolcode.ca/#workbench"><b aria-hidden="true">&gt;_</b>CoolCode<em>.ca</em></a><nav aria-label="On this page"><a href="#provider-list">Providers</a><a href="#method">Method</a><button id="theme" type="button" aria-pressed="false">Dark mode</button></nav></div></header>
 <main id="main">
 <section class="hero"><div class="wrap">
-  <div><p class="eyebrow">Outage Scope</p><h1>{{TITLE}}</h1><p class="lead">Compare routing, active probing and background traffic to investigate historical connectivity disruptions.</p></div>
-  <nav class="providers"><strong>Check your provider</strong><p>{{PROVIDERS}}</p><a href="{{BASE}}regions/">Connectivity by province or territory</a>{{CONTEXT}}</nav>
+  <div class="intro"><p class="eyebrow"><a href="{{BASE}}"><svg viewBox="0 0 42 24" aria-hidden="true" width="42" height="24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M0 17h9V6h9v11h9V6h9v11h6"/></svg> Outage Scope</a></p><h1>{{TITLE}}</h1><p class="lead">Compare routing, active probing and background traffic to investigate historical connectivity disruptions.</p></div>
+  <a href="#example" class="monitor">
+    <span class="stamp">Rogers AS812 · 8 Jul 2022 <span>Example ↘</span></span>
+    <span class="meter-title">Active probing · responsive IPv4 /24 blocks</span>
+    <span class="meter"><span>4-day median</span><svg aria-hidden="true" viewBox="0 0 8000 20" preserveAspectRatio="none"><rect width="7663" height="20" fill="currentColor"/></svg><b>7,663</b></span>
+    <span class="meter sample"><span>08:50 UTC</span><svg aria-hidden="true" viewBox="0 0 8000 20" preserveAspectRatio="none"><rect width="75" height="20" fill="currentColor"/></svg><b>75</b></span>
+    <span class="scale" aria-hidden="true"><span>0</span><span>4,000</span><span>8,000</span></span>
+  </a>
+  <div class="network-note">{{CONTEXT}}</div>
   <form id="lookup" class="terminal">
+    <div class="strip"><h2>Look up history</h2><a href="#find-text" id="find-by-name">Find a code by name ↓</a></div>
     <div class="query-fields">
       <label class="field">Entity type<select id="type"><option value="country">Country</option><option value="region">Region</option><option value="asn">Network (ASN)</option></select></label>
       <label class="field">Code<input id="code" type="text" value="CA" required maxlength="18" spellcheck="false" autocomplete="off"></label>
       <label class="field">From (UTC)<input id="from" type="date" required></label>
       <label class="field">Through (UTC)<input id="through" type="date" required></label>
+      <button id="submit" type="submit" class="primary">Load history</button>
     </div>
-    <div class="samples"><button id="submit" type="submit" class="primary">Load history</button><button id="canada" type="button">Canada · 7 days</button><button id="rogers" type="button">Rogers · July 2022</button></div>
-    <p class="small">Lookups go directly to Georgia Tech IODA. Choose up to 30 days. Use the finder below if you only know a name.</p>
+    <div class="quick">
+      <label for="region-picker" class="quick-region">Canadian region<select id="region-picker"><option value="">Province or territory</option>{{REGION_OPTIONS}}</select></label>
+      <div role="group" aria-label="Set date range" id="ranges"><span>Last</span><button type="button" data-days="1">1 day</button><button type="button" data-days="7">7 days</button><button type="button" data-days="30">30 days</button></div>
+      <div class="samples" role="group" aria-label="Load an example"><button id="canada" type="button">Canada · 7 days</button><button id="rogers" type="button">Rogers · July 2022</button></div></div>
+    <p class="small">Choose up to 30 UTC days. Requests go directly to Georgia Tech IODA. A change in a network signal can’t tell you how many customers lost service.</p>
   </form>
 </div></section>
-<div class="wrap bench"><details class="panel panel-body"><summary>How to read a drop on the graph · Rogers example</summary>
-<p>On July 8, 2022 at 08:50 UTC, IODA’s active probing signal for Rogers AS812 fell to 75 responsive address blocks. The four-day median was 7,663. The vertical axis counts groups of IPv4 addresses. You cannot convert that fall into a count or percentage of customers offline.</p>
-<p><a href="{{BASE}}?type=asn&amp;code=812&amp;from=2022-07-07&amp;through=2022-07-10">Explore July 7–10</a> · <a href="https://api.ioda.inetintel.cc.gatech.edu/v2/signals/raw/asn/812?from=1657152000&amp;until=1657497600&amp;maxPoints=640">Check the IODA samples</a>. Use the ping-slash24 series, with ten minutes between samples. The median uses all 576 available readings.</p></details><section class="panel" id="radar-panel" hidden><h2>Dated Cloudflare observations</h2><p id="radar-status"></p><ul id="radar-list"></ul><p>Source: <a href="https://radar.cloudflare.com/outage-center">Cloudflare Radar</a>, <a href="https://creativecommons.org/licenses/by-nc/4.0/">CC BY-NC 4.0</a>. The daily Canadian capture is filtered by network number and keeps its own capture period when you change the IODA dates. <a href="/radarscope/">Open the complete daily capture</a>.</p></section>
-  <section class="panel" aria-labelledby="finder-title"><header class="panel-head"><h2 id="finder-title">Find an entity code</h2><p class="muted">Search IODA’s country, region or network directory.</p></header>
-    <div class="panel-body">
-      <form id="finder" class="row">
-        <label class="field">Entity type<select id="find-type"><option value="region">Region</option><option value="country">Country</option><option value="asn">Network (ASN)</option></select></label>
-        <label class="field name-field">Entity name<input id="find-text" type="search" placeholder="British Columbia" required minlength="2" maxlength="70"></label>
-        <button id="find-submit" type="submit">Find codes</button>
-      </form>
-      <p class="muted" id="find-status" role="status"></p>
-      <ul id="find-results" class="item-list"></ul>
-    </div>
-  </section>
-  <p id="status" tabindex="-1" class="state" role="status" aria-live="polite">Load history or try the July 2022 Rogers example.</p>
+<div class="wrap bench">
+  <p id="status" tabindex="-1" class="state" role="status" aria-live="polite"></p>
   <section id="report" class="report" aria-labelledby="result-title" hidden>
     <header class="report-head"><div><h2 id="result-title"></h2><p id="provenance" class="muted"></p></div><div class="actions"><button type="button" id="share">Copy query link</button><a id="dashboard" target="_blank" rel="noopener noreferrer">IODA dashboard ↗</a></div></header>
     <div class="panel panel-body row"><label class="field">Compare the same UTC dates in another region<select id="comparison-region"><option value="">Choose a province or territory</option>{{REGION_OPTIONS}}</select></label>
       <a id="comparison-link" target="_blank" rel="noopener" hidden>Open regional comparison in a new tab</a></div>
     <p id="share-status" class="muted" role="status" hidden></p><input id="share-fallback" type="url" aria-label="Shareable Outage Scope query URL" readonly hidden>
     <dl class="stats"><div><dt>IODA detections</dt><dd id="event-count"></dd></div><div><dt>Signals with samples</dt><dd id="signal-count"></dd></div><div><dt>Window</dt><dd id="days-count"></dd></div><div><dt>Time basis</dt><dd>UTC</dd></div></dl>
+    <section id="readings" hidden aria-labelledby="reading-title">
+      <div class="strip"><h3 id="reading-title">Compare signals</h3><span id="selection-time"></span></div>
+      <p>Choose Low or Last to compare the nearest readings at that time. These small charts share a time axis. Each has its own scale and units.</p>
+      <div id="readouts"></div>
+    </section>
     <section class="panel" aria-labelledby="signals-title"><header class="panel-head"><h3 id="signals-title">What fell, and when?</h3>
       <p>Read left to right for time (UTC). Higher means more address blocks or source addresses were visible to that measurement. Each chart has its own vertical scale. A /24 is a group of 256 IPv4 addresses. These counts cannot tell you how many customers lost service or how fast their internet was.</p>
       <p>Look for drops at the same time across several charts. Amber shading marks a detection by IODA for that signal. A break in the line means a reading is missing. IODA can combine samples over time, so counts can include decimals.</p>
@@ -65,6 +70,24 @@
       <div class="panel-body actions"><button id="more" type="button">Show more detections</button><a id="raw-events" target="_blank" rel="noopener noreferrer">Events JSON ↗</a><a id="raw-signals" target="_blank" rel="noopener noreferrer">Signals JSON ↗</a></div>
     </section>
   </section>
+<section class="panel" id="radar-panel" hidden><h2>Dated Cloudflare observations</h2><p id="radar-status"></p><ul id="radar-list"></ul><p>Source: <a href="https://radar.cloudflare.com/outage-center">Cloudflare Radar</a>, <a href="https://creativecommons.org/licenses/by-nc/4.0/">CC BY-NC 4.0</a>. The daily Canadian capture is filtered by network number and keeps its own capture period when you change the IODA dates. <a href="/radarscope/">Open the complete daily capture</a>.</p></section>
+
+  <nav class="providers" id="provider-list" aria-label="Network directory"><strong>Provider history</strong><p class="provider-links">{{PROVIDERS}}</p><a href="{{BASE}}regions/">Connectivity by province or territory</a></nav>
+  <section class="panel" aria-labelledby="finder-title"><header class="panel-head"><h2 id="finder-title">Find an entity code</h2><p class="muted">Search IODA’s country, region or network directory.</p></header>
+    <div class="panel-body">
+      <form id="finder" class="row">
+        <label class="field">Entity type<select id="find-type"><option value="region">Region</option><option value="country">Country</option><option value="asn">Network (ASN)</option></select></label>
+        <label class="field name-field">Entity name<input id="find-text" type="search" placeholder="British Columbia" required minlength="2" maxlength="70"></label>
+        <button id="find-submit" type="submit">Find codes</button>
+      </form>
+      <p class="muted" id="find-status" role="status"></p>
+      <ul id="find-results" class="item-list"></ul>
+    </div>
+  </section>
+<details id="example" class="panel panel-body"><summary>How to read a drop on the graph · Rogers example</summary>
+<p>On July 8, 2022 at 08:50 UTC, IODA’s active probing signal for Rogers AS812 fell to 75 responsive address blocks. The four-day median was 7,663. The vertical axis counts groups of IPv4 addresses. You cannot convert that fall into a count or percentage of customers offline.</p>
+<p><a href="{{BASE}}?type=asn&amp;code=812&amp;from=2022-07-07&amp;through=2022-07-10">Explore July 7–10</a> · <a href="https://api.ioda.inetintel.cc.gatech.edu/v2/signals/raw/asn/812?from=1657152000&amp;until=1657497600&amp;maxPoints=640">Check the IODA samples</a>. Use the ping-slash24 series, with ten minutes between samples. The median uses all 576 available readings.</p></details>
+  <div class="trust" data-coolcode-commitments>No CoolCode account · No ads · <a href="https://coolcode.ca/about/#our-commitments">How CoolCode works</a></div>
   <section class="panel" aria-labelledby="method"><header class="panel-head"><h2 id="method">About the measurements</h2></header><div class="panel-body">
     <p>Try <a href="{{BASE}}?type=asn&amp;code=812&amp;from=2022-07-07&amp;through=2022-07-10">Rogers on July 8, 2022</a>. Choose the low point on the active probing chart. Check whether routing visibility also fell, then move the slider forward to see when each signal rose again.</p><p>A decline may reflect a connectivity disruption, differences in collection or a change in ordinary traffic. Compare signals before drawing conclusions about cause or reach. Missing data and a lookup with no detections leave network health unknown.</p>
     <p>Source: <a href="https://ioda.inetintel.cc.gatech.edu/">Internet Outage Detection and Analysis</a> (IODA), Georgia Tech. Results are fetched from the <a href="https://api.ioda.inetintel.cc.gatech.edu/v2/docs">public API</a> and displayed in this tab. Outage Scope does not mirror the measurements. Read IODA’s <a href="https://ioda.inetintel.cc.gatech.edu/reports/watch-iodas-animation-videos-understanding-internet-connectivity-one-signal-at-a-time/">signal explanations</a>.</p>

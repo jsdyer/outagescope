@@ -20,9 +20,9 @@ const charts = new ResizeObserver(entries => {
   }
 });
 
-function timeDefaults() {
+function timeDefaults(days=7) {
   const today = Date.now();
-  return {from:dayText(today - 6 * DAY * 1000),through:dayText(today)};
+  return {from:dayText(today - (days-1) * DAY * 1000),through:dayText(today)};
 }
 
 function fillForm({type,code,from,through}) {
@@ -33,7 +33,14 @@ function fillForm({type,code,from,through}) {
   updateCodeHint();
 }
 
+function syncRegion() {
+  const picker = get('region-picker');
+  const region = get('type').value === 'region' ? entityCode('region',get('code').value) : '';
+  picker.value = [...picker.options].some(option => option.value === region) ? region : '';
+}
+
 function updateCodeHint() {
+  syncRegion();
   get('code').placeholder = {country:'CA',region:'Use the region finder',asn:'AS812'}[get('type').value] || '';
 }
 
@@ -99,7 +106,60 @@ function paint(canvas, model) {
   }
 }
 
+// The overview and detailed charts share a single selection and identical gap handling.
+function overview(series, lowest, high, last, window, titleId) {
+  const {label,unit} = SOURCES[series.source];
+  const box = element('article');
+  box.dataset.source = series.source;
+  const svg = name => document.createElementNS('http://www.w3.org/2000/svg',name);
+  const trace = svg('svg'), line = svg('path'), marker = svg('line');
+  trace.setAttribute('aria-hidden','true');
+  trace.setAttribute('viewBox','0 0 280 44');
+  trace.setAttribute('preserveAspectRatio','none');
+  const x = t => 2 + (t-window.from)*276/(window.until-window.from);
+  const floor = Math.min(lowest.v,0);
+  const y = v => 41 - (v-floor)*38/(Math.max(high,0)-floor || 1);
+  // Each new run starts with M, so gaps stay blank, even at small sizes.
+  const segments = [];
+  series.samples.forEach((sample,i,samples) => {
+    if (sample.v === null) return;
+    const start = samples[i-1]?.v == null;
+    segments.push((start?'M':'L')+x(sample.t).toFixed(3)+' '+y(sample.v).toFixed(3));
+    if (start && samples[i+1]?.v == null) segments.push('h0');
+  });
+  line.setAttribute('d',segments.join(' '));
+  marker.setAttribute('y1','0');
+  marker.setAttribute('y2','44');
+  trace.append(line,marker);
+  const value = element('strong');
+  const time = element('small');
+  const actions = element('div',undefined,'actions');
+  const controls = [ ['Low',lowest], ['Last',last] ].map(([text,point]) => {
+    const button = element('button',text);
+    button.type = 'button';
+    button.title = utcText(point.t)+' UTC';
+    button.setAttribute('aria-label',text+' reading for '+label);
+    button.onclick = () => inspect(point.t);
+    actions.append(button);
+    return {button,point};
+  });
+  const link = element('a','Chart ↓');
+  link.href = '#'+titleId;
+  link.setAttribute('aria-label',label+' chart');
+  actions.append(link);
+  box.append(element('h4',label),trace,value,element('small',unit),time,actions);
+  get('readouts').append(box);
+  return (selected,point) => {
+    marker.setAttribute('x1',x(selected));
+    marker.setAttribute('x2',x(selected));
+    value.textContent = point?.v == null ? 'No reading' : number.format(point.v);
+    time.textContent = point ? utcText(point.t)+' UTC' : 'Outside sample range';
+    for (const item of controls) item.button.setAttribute('aria-pressed',String(item.point.t===selected));
+  };
+}
+
 function inspect(time){
+  get('selection-time').textContent = utcText(time)+' UTC';
   for(const canvas of document.querySelectorAll('#signals canvas')){
     const model=chartInfo.get(canvas);
     const {series,slider,readout,median}=model;
@@ -117,20 +177,25 @@ function inspect(time){
         text+=change===0?' · At the window median':' · '+format.format(Math.abs(change))+'% '+(change<0?'below':'above')+' the window median';
       }
     }
+    model.updateOverview(time,point);
     readout.textContent=text;
     slider.setAttribute('aria-valuetext',text);
     paint(canvas,model);
   }
 }
 
-function seriesBox(series,window,events) {
+function seriesBox(series,window,events,index) {
   const article=element('article');
   const {label,detail,unit}=SOURCES[series.source];
   const known=series.samples.filter(p=>p.v!==null);
   const {lowest,high,median}=statistics(series.samples);
   const low=lowest.v;
   const heading=element('div',undefined,'signal-heading');
-  heading.append(element('h4',label),element('p',detail));
+  const title = element('h4',label);
+  title.id = 'signal-'+index;
+  title.tabIndex = -1;
+  const updateOverview = overview(series,lowest,high,known.at(-1),window,title.id);
+  heading.append(title,element('p',detail));
   const summary=element('p','Window median '+number.format(median)+' · Lowest '+number.format(low)+' · Highest '+number.format(high));
   const jump=element('button','Inspect low · '+utcText(lowest.t)+' UTC');
   jump.type='button';
@@ -170,7 +235,7 @@ function seriesBox(series,window,events) {
   });
   const axis=element('strong','↑ '+unit+'   ·   Time in UTC →','axis-title');
   article.append(heading,summary,jump,axis,chart,slider,readout,caption,disclosure);
-  chartInfo.set(chart,{series,window,low,high,median,slider,readout,selected:lowest.t,events:events.filter(e=>e.source===series.source)});
+  chartInfo.set(chart,{updateOverview,series,window,low,high,median,slider,readout,selected:lowest.t,events:events.filter(e=>e.source===series.source)});
   charts.observe(chart);
   return article;
 }
@@ -205,7 +270,8 @@ function render(result) {
   get('raw-signals').href = result.urls.signals;
   get('event-count').textContent = result.eventError ? 'Unavailable' : result.events.length.toLocaleString();
   get('signal-count').textContent = result.signalError ? 'Unavailable' : result.signals.length.toLocaleString();
-  get('days-count').textContent = `${Math.ceil((result.window.until - result.window.from)/DAY)} days`;
+  const days = Math.ceil((result.window.until - result.window.from)/DAY);
+  get('days-count').textContent = days === 1 ? '1 day' : days+' days';
   const latest = result.signals.reduce((time,series) => series.samples.reduce((last,sample) =>
     sample.v === null ? last : Math.max(last,sample.t),time),0);
   if (latest) get('provenance').textContent += ' · Latest observed signal '+utcText(latest)+' UTC';
@@ -213,8 +279,10 @@ function render(result) {
   get('share-fallback').hidden = true;
   get('report').hidden = false;
   charts.disconnect();
+  get('readouts').replaceChildren();
+  get('readings').hidden = !result.signals.length;
   get('signals').replaceChildren(...(result.signals.length ?
-    result.signals.map(series=>seriesBox(series,result.window,result.events)) :
+    result.signals.map((series,index)=>seriesBox(series,result.window,result.events,index)) :
     [element('p',result.signalError ? 'Signal data unavailable.' : 'No primary signal samples were returned for this selection.','muted')]));
   get('chart-controls').hidden=!result.signals.length;
   if(result.signals.length)inspect(statistics(result.signals[0].samples).lowest.t);
@@ -298,6 +366,35 @@ async function lookupEntities(event) {
   } finally {
     if (!request.signal.aborted) get('find-submit').disabled = false;
   }
+}
+
+document.querySelector('.monitor').addEventListener('click',()=>{get('example').open = true});
+if (location.hash === '#example') get('example').open = true;
+for (const link of document.querySelectorAll('.provider-links a')) {
+  if (link.pathname === location.pathname) link.setAttribute('aria-current','page');
+}
+
+if (document.body.dataset.asn) {
+  document.querySelector('.lead').textContent = 'AS'+document.body.dataset.asn+
+    ' · Compare routing, active probing and background traffic for this network. Each source shows its own observation time.';
+}
+get('code').addEventListener('input',syncRegion);
+get('region-picker').addEventListener('change',event=>{
+  const code = event.target.value;
+  if (code) {
+    get('type').value = 'region';
+    get('code').value = code;
+  } else if (get('type').value === 'region') {
+    get('code').value = '';
+  }
+  updateCodeHint();
+});
+for (const button of get('ranges').querySelectorAll('button')) {
+  button.addEventListener('click',()=>{
+    const {from,through} = timeDefaults(Number(button.dataset.days));
+    get('from').value = from;
+    get('through').value = through;
+  });
 }
 
 get('finder').addEventListener('submit',lookupEntities);
