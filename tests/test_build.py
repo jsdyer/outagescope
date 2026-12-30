@@ -26,6 +26,16 @@ class HistoryPages(unittest.TestCase):
                 form = page.read_text().split('id="'+name+'">')[1].split("</select>")[0]
                 self.assertEqual(re.findall(r'<option value="(\d+)">([^<]+)</option>',form),expected,page)
 
+    def test_roaming_report_only_on_telus(self):
+        for path in self.pages:
+            page = path.read_text()
+            self.assertIn('telus/#carstairs', page)
+            self.assertEqual('id="carstairs"' in page, path.parent.name == 'telus')
+        case = (ROOT / "dist/telus/index.html").read_text()
+        for evidence in ('C12-202506205.htm', '5005580', '5005624.pdf', 'December 29, 2026',
+                         'typo', 'whether the notification was voluntary', '7 hours 16 minutes'):
+            self.assertIn(evidence, case)
+
     def test_scope_assets(self):
         for page in self.pages:
             html = page.read_text()

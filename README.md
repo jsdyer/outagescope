@@ -1,10 +1,16 @@
 # Outage Scope
 
 <!-- coolcode:guide -->
-Try Rogers in July 2022. Select the low point on active probing and compare the other charts at the same time. Routing and probing count IPv4 address blocks. Background traffic counts distinct source addresses per minute. A drop cannot tell you how many customers lost service. Open a provider or region for recent readings.
+Try Rogers in July 2022. Select the low point on active probing and compare the other charts at the same time. Routing and probing count IPv4 address blocks. Background traffic counts distinct source addresses per minute. A drop cannot tell you how many customers lost service. Open a provider or region for recent readings. On the TELUS page, compare two filings about the same Alberta fibre cut and check what provincial signals can show.
 <!-- /coolcode:guide -->
 
 A static viewer of Georgia Tech IODA’s published Internet connectivity signals and outage detections. Find a country, subnational region or network by name, or enter a known code. Select a window of at most 30 UTC days. Try the July 2022 Rogers AS812 example to compare routing visibility, active probing and background traffic.
+
+## Reading the May 19, 2026 Alberta outage filings
+
+[Carstairs and Crossfield](https://coolcode.ca/outagescope/telus/#carstairs) is a dated editorial example. Compare the [CRTC summary for 5005580](https://crtc.gc.ca/otf/eng/2025/8000/C12-202506205.htm) with [5005624, the abridged emergency roaming report](https://crtc.gc.ca/public/otf/2025/C12_202506205/5005624.pdf), especially footnote 1 and paragraphs 3–6. TELUS clarified the cause and the distinction between the reporting processes on December 29, 2026. Whether the notification was voluntary remains unresolved. The [CRTC’s October 2025 letter](https://crtc.gc.ca/eng/archive/2025/lt251031a.htm) explains why the interim regime remained relevant.
+
+The source reports a 12:24 p.m. Mountain start and 7 hours 16 minutes of disruption. Alberta observed daylight time, so the comparison covers May 19 and 20 UTC. AS852 and region 575 cover wider areas than the two communities. Treat the filing as separate evidence from IODA. Review the links and dates in `scripts/carstairs.html` against the originals before updating it. The note has no scheduled feed. A push to main rebuilds the existing TELUS page.
 
 ## Build and test
 

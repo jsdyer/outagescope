@@ -117,7 +117,13 @@ h1 {font-size:clamp(2.35rem,4.4vw,3.68rem);line-height:1.01;text-wrap:balance;le
 #signals h4 {scroll-margin-top:5rem}
 #signals article+article {border-top:2px solid var(--line);margin-top:.65rem}
 #signals .reading {font:600 .93rem/1.45 var(--mono);background:var(--paper);padding:.7rem}
-.plot-notes summary, #example summary {cursor:pointer;font-weight:600}
+.case-note {border-left:4px solid var(--accent)}
+#carstairs {scroll-margin-top:9rem;line-height:1.5;margin-top:.8rem}
+#carstairs a {color:var(--accent)}
+.filings {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,20rem),1fr));gap:.7rem;margin:.8rem 0}
+.filings > div {padding:.85rem;background:var(--paper);border-radius:4px}
+.filings h2 {font-size:1.05rem;margin-bottom:.35rem}
+.case-note summary, .plot-notes summary, #example summary {cursor:pointer;font-weight:600}
 @media(max-width:1010px) {
   .quick {justify-content:flex-start}
   .quick-region {flex:1 1 21rem}

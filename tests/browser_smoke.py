@@ -77,6 +77,18 @@ def main():
             expect(q(".provider-links [aria-current]")).to_have_text("Eastlink")
             expect(q(".monitor")).to_be_hidden()
             assert page.evaluate("document.documentElement.scrollWidth <= innerWidth"), width
+            q('a[href$="telus/#carstairs"]').click()
+            expect(q("#carstairs")).to_be_visible()
+            expect(q("#carstairs")).to_be_in_viewport()
+            assert page.evaluate("document.documentElement.scrollWidth <= innerWidth"), width
+            q(".case-note summary").click()
+            expect(q("#carstairs")).to_be_hidden()
+            q('.network-note a[href="#carstairs"]').click()
+            expect(q("#carstairs")).to_be_visible()
+            q('#carstairs a[href*="code=575"]').click()
+            expect(q("#region-picker")).to_have_value("575")
+            expect(q("#from")).to_have_value("2026-05-19")
+            expect(q("#through")).to_have_value("2026-05-20")
             page.goto(base + "?type=asn&code=812&from=2022-07-07&through=2022-07-10")
             expect(q("#readouts article")).to_have_count(3)
             assert not errors, errors

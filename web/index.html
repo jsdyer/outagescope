@@ -44,6 +44,7 @@
   </form>
 </div></section>
 <div class="wrap bench">
+  {{CASE_NOTE}}
   <p id="status" tabindex="-1" class="state" role="status" aria-live="polite"></p>
   <section id="report" class="report" aria-labelledby="result-title" hidden>
     <header class="report-head"><div><h2 id="result-title"></h2><p id="provenance" class="muted"></p></div><div class="actions"><button type="button" id="share">Copy query link</button><a id="dashboard" target="_blank" rel="noopener noreferrer">IODA dashboard ↗</a></div></header>
@@ -72,7 +73,7 @@
   </section>
 <section class="panel" id="radar-panel" hidden><h2>Dated Cloudflare observations</h2><p id="radar-status"></p><ul id="radar-list"></ul><p>Source: <a href="https://radar.cloudflare.com/outage-center">Cloudflare Radar</a>, <a href="https://creativecommons.org/licenses/by-nc/4.0/">CC BY-NC 4.0</a>. The daily Canadian capture is filtered by network number and keeps its own capture period when you change the IODA dates. <a href="/radarscope/">Open the complete daily capture</a>.</p></section>
 
-  <nav class="providers" id="provider-list" aria-label="Network directory"><strong>Provider history</strong><p class="provider-links">{{PROVIDERS}}</p><a href="{{BASE}}regions/">Connectivity by province or territory</a></nav>
+  <nav class="providers" id="provider-list" aria-label="Network directory"><strong>Provider history</strong><p class="provider-links">{{PROVIDERS}}</p><a href="{{BASE}}regions/">Connectivity by province or territory</a> · <a href="{{BASE}}telus/#carstairs">Why one Alberta outage has two filings</a></nav>
   <section class="panel" aria-labelledby="finder-title"><header class="panel-head"><h2 id="finder-title">Find an entity code</h2><p class="muted">Search IODA’s country, region or network directory.</p></header>
     <div class="panel-body">
       <form id="finder" class="row">

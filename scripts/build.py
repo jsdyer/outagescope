@@ -25,6 +25,7 @@ def build_page(provider=None):
     desc = tool["description"]
     url = tool["url"]
     context = ""
+    case_note = ""
     if provider:
         name = provider["name"]
         number = provider["asn"]
@@ -32,10 +33,14 @@ def build_page(provider=None):
         desc = f"Check recent routing, probing and connectivity measurements for {name} AS{number} and compare with dated outage observations."
         url += provider["slug"] + "/"
         context = f'<p>{escape(provider["context"])}</p><p><a href="{provider["support"]}" rel="external noreferrer">{escape(name)} service support</a> · <a href="https://rdap.arin.net/registry/autnum/{number}" rel="external noreferrer">ARIN network registration</a></p>'
+        if provider["slug"] == "telus":
+            case_note = (ROOT / "scripts/carstairs.html").read_text()
+            context += '<p><a href="#carstairs">Read the May 19 Alberta outage reports</a></p>'
         page = page.replace("<body ",f'<body data-asn="{number}" ').replace('src="./','src="../').replace('href="./style.css"','href="../style.css"')
         page = page.replace("Compare routing, active probing and background traffic to investigate historical connectivity disruptions.",
                             f"Loading the previous seven UTC dates for {name} AS{number}. Each source shows its own observation time.")
-    page = (page.replace("{{TITLE}}",escape(title)).replace("{{DESCRIPTION}}",escape(desc,quote=True)).replace("{{CONTEXT}}",context))
+    page = (page.replace("{{TITLE}}",escape(title)).replace("{{DESCRIPTION}}",escape(desc,quote=True)).replace("{{CONTEXT}}",context)
+            .replace("{{CASE_NOTE}}",case_note))
     directory = out / provider["slug"] if provider else out
     directory.mkdir(exist_ok=True)
     (directory/"index.html").write_text(add_search_metadata(page,{**tool,"title":title,"description":desc,"url":url}))
